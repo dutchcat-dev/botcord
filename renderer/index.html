@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data: blob:; media-src 'self' https: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' ws: wss:">
+<title>Botcord</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login" class="login hidden">
+  <form id="loginForm" class="login-card">
+    <h1 id="loginTitle">Welcome back!</h1>
+    <p class="sub" id="loginSub">Log in with your bot token.</p>
+    <div id="loginTokenWrap">
+      <label>BOT TOKEN <span class="req">*</span></label>
+      <input id="tokenInput" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your bot token">
+    </div>
+    <div id="passWrap" class="hidden">
+      <label id="passLabel">PASSPHRASE</label>
+      <input id="passInput" type="password" autocomplete="off" placeholder="Passphrase">
+    </div>
+    <label class="check" id="rememberRow"><input id="rememberInput" type="checkbox" checked> Remember me (token is stored encrypted)</label>
+    <label class="check" id="usePassRow"><input id="usePassInput" type="checkbox"> Protect with a passphrase instead of the OS keychain</label>
+    <div id="loginErr" class="err"></div>
+    <button id="loginBtn" class="btn primary wide" type="submit">Log In</button>
+    <button id="forgetBtn" class="link hidden" type="button">Forget saved token</button>
+  </form>
+</div>
+
+<!-- APP -->
+<div id="app" class="app hidden">
+  <nav id="rail" class="rail"></nav>
+
+  <aside id="side" class="side">
+    <header id="sideHead" class="side-head"><span id="guildName">Select a server</span></header>
+    <div id="channelList" class="channel-list"></div>
+    <div id="voiceBar" class="voice-bar hidden">
+      <div class="vb-info">
+        <div class="vb-title"><span class="dot"></span> Voice Connected</div>
+        <div id="vbChannel" class="vb-sub"></div>
+      </div>
+      <button id="vbLeave" class="icon-btn" title="Disconnect">
+        <svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M21.1 14.3c-1.5-1.5-4.8-2.3-9.1-2.3S4.4 12.8 2.9 14.3a1.4 1.4 0 0 0-.2 1.7l1 1.6c.3.5 1 .8 1.6.6l2.8-.8c.5-.2.9-.6.9-1.1v-1.5c1.1-.3 2.3-.4 3.6-.4s2.5.1 3.6.4v1.5c0 .5.3.9.9 1.1l2.8.8c.6.2 1.3-.1 1.6-.6l1-1.6c.3-.5.2-1.2-.2-1.7z"/></svg>
+      </button>
+    </div>
+    <footer class="user-panel">
+      <img id="meAvatar" class="avatar" alt="">
+      <div class="me-text"><div id="meName" class="me-name"></div><div class="me-sub">Bot</div></div>
+      <button id="micBtn" class="icon-btn" title="Mute / unmute microphone">
+        <svg id="micOn" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M14.99 11c0 1.66-1.33 3-2.99 3s-3-1.34-3-3V5c0-1.66 1.34-3 3-3s3 1.34 3 3zM12 16.1c2.76 0 5.1-2.1 5.1-4.9h2c0 3.3-2.5 6-5.6 6.5V21h-3v-3.3c-3.1-.5-5.6-3.2-5.6-6.5h2c0 2.8 2.3 4.9 5.1 4.9z" transform="translate(-.05 0)"/></svg>
+        <svg id="micOff" class="hidden" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M19 11h-1.7c0 .74-.16 1.43-.43 2.05l1.23 1.23c.56-.98.9-2.09.9-3.28zm-4.02.17c0-.06.02-.11.02-.17V5c0-1.66-1.34-3-3-3S9 3.34 9 5v.18l5.98 5.99zM4.27 3L3 4.27l6.01 6.01V11c0 1.66 1.33 3 2.99 3 .22 0 .44-.03.65-.08l1.66 1.66c-.71.33-1.5.52-2.31.52-2.76 0-5.3-2.1-5.3-5.1H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c.91-.13 1.77-.45 2.54-.9L19.73 21 21 19.73 4.27 3z"/></svg>
+      </button>
+      <button id="deafBtn" class="icon-btn" title="Deafen / undeafen">
+        <svg id="deafOn" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3a9 9 0 0 0-9 9v7a2 2 0 0 0 2 2h2v-8H5v-1a7 7 0 0 1 14 0v1h-2v8h2a2 2 0 0 0 2-2v-7a9 9 0 0 0-9-9z"/></svg>
+        <svg id="deafOff" class="hidden" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3a9 9 0 0 0-9 9v7a2 2 0 0 0 2 2h2v-8H5v-1a7 7 0 0 1 14 0v1h-2v8h2a2 2 0 0 0 2-2v-7a9 9 0 0 0-9-9z"/><path stroke="#f23f43" stroke-width="2.4" d="M3 3l18 18"/></svg>
+      </button>
+      <button id="logoutBtn" class="icon-btn" title="Log out">
+        <svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M10.09 15.59 11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67zM19 3H5a2 2 0 0 0-2 2v4h2V5h14v14H5v-4H3v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z"/></svg>
+      </button>
+    </footer>
+  </aside>
+
+  <main class="main">
+    <header class="chat-head">
+      <button id="navBtn" class="icon-btn mobile-only" title="Servers and channels">
+        <svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M3 18h18v-2H3zm0-5h18v-2H3zm0-7v2h18V6z"/></svg>
+      </button>
+      <span class="hash" id="chanHash">#</span>
+      <span id="chanTitle" class="chan-title">Welcome</span>
+      <span id="chanTopic" class="chan-topic"></span>
+      <span class="spacer"></span>
+      <button id="membersBtn" class="icon-btn" title="Member list">
+        <svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M14 8.01c0 2.21-1.79 4-4 4s-4-1.79-4-4 1.79-4 4-4 4 1.79 4 4zM2 19v-2c0-2.67 5.33-4 8-4s8 1.33 8 4v2zm16.5-6.96c1.45.62 3.5 1.7 3.5 3.96v2h-3v-2.2c0-1.2-.43-2.3-1.2-3.2zM16 4.1a4 4 0 0 1 0 7.8z"/></svg>
+      </button>
+    </header>
+
+    <section id="messages" class="messages">
+      <div class="empty">Add a server with the <b>+</b> button on the left. The bot has to be a member of it.</div>
+    </section>
+
+    <div id="replyBar" class="reply-bar hidden"><span id="replyText"></span><button id="replyCancel" class="icon-btn small">✕</button></div>
+    <form id="composer" class="composer hidden">
+      <button id="attachBtn" type="button" class="icon-btn" title="Attach a file">
+        <svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4z"/></svg>
+      </button>
+      <input id="fileInput" type="file" multiple class="hidden">
+      <div class="input-wrap">
+        <div id="attachPreview" class="attach-preview"></div>
+        <textarea id="msgInput" rows="1" placeholder="Message" spellcheck="true"></textarea>
+      </div>
+      <button id="sendBtn" type="submit" class="icon-btn send" title="Send">
+        <svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      </button>
+    </form>
+  </main>
+
+  <aside id="members" class="members"></aside>
+  <div id="scrim" class="scrim"></div>
+</div>
+
+<!-- ADD SERVER MODAL -->
+<div id="modal" class="modal hidden">
+  <form id="addForm" class="modal-card">
+    <h2>Add a server</h2>
+    <p class="sub">Paste the server ID. The bot must already be in the server.<br>
+      <small>Tip: enable Developer Mode in Discord, then right-click the server icon and choose Copy Server ID.</small></p>
+    <label>SERVER ID</label>
+    <input id="guildIdInput" inputmode="numeric" autocomplete="off" placeholder="123456789012345678">
+    <div id="addErr" class="err"></div>
+    <div class="modal-actions">
+      <button type="button" id="addCancel" class="link">Cancel</button>
+      <button type="submit" class="btn primary">Add server</button>
+    </div>
+  </form>
+</div>
+
+<div id="lightbox" class="lightbox hidden"></div>
+<div id="toast" class="toast hidden"></div>
+
+<script src="config.js"></script>
+<script src="bridge.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
