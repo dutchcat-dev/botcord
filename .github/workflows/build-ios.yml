@@ -1,31 +1,50 @@
-name: Build Botcord iOS Simulator App
+
+name: Build Botcord iOS
+
 on:
   workflow_dispatch:
     inputs:
       relay:
-        description: 'Relay address, e.g. wss://relay.example.com'
+        description: "Relay WebSocket URL"
         required: true
+        type: string
       name:
-        description: 'App name'
-        default: 'Botcord'
+        description: "App name"
+        required: true
+        default: "Botcordtest"
+        type: string
+
 jobs:
   ios-simulator:
     runs-on: macos-15
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+
       - name: Select Xcode
         run: xcodebuild -version
+
       - name: Build iOS Simulator app
         env:
           BOTCORD_KEY: ${{ secrets.BOTCORD_KEY }}
           RELAY: ${{ inputs.relay }}
           APPNAME: ${{ inputs.name }}
         run: |
-          test -n "$BOTCORD_KEY" || (echo "Set the BOTCORD_KEY repository secret first." && exit 1)
-          node tools/build-locked.js --target ios --relay "$RELAY" --key "$BOTCORD_KEY" --name "$APPNAME"
+          test -n "$BOTCORD_KEY" || {
+            echo "Missing BOTCORD_KEY secret"
+            exit 1
+          }
+
+          node tools/build-locked.js \
+            --target ios \
+            --relay "$RELAY" \
+            --key "$BOTCORD_KEY" \
+            --name "$APPNAME"
+
       - uses: actions/upload-artifact@v4
         with:
           name: botcord-ios-simulator
